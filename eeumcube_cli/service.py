@@ -30,7 +30,10 @@ def _systemd_unit_path() -> Path:
 
 
 def _build_command(eeum_bin: Path, host: str, port: int, api_key: Optional[str]) -> list:
-    cmd = [sys.executable, str(eeum_bin), "serve", "--host", host, "--port", str(port)]
+    if eeum_bin.is_file():
+        cmd = [sys.executable, str(eeum_bin), "serve", "--host", host, "--port", str(port)]
+    else:
+        cmd = [sys.executable, "-m", "eeumcube_cli", "serve", "--host", host, "--port", str(port)]
     if api_key:
         cmd.extend(["--api-key", api_key])
     return cmd
@@ -206,8 +209,28 @@ def service_status() -> Dict[str, Any]:
             "config_path": str(p),
             "stdout_log": str(STDOUT_LOG),
         }
+    if os.name == "nt":
+        installed = False
+        running = False
+        res = subprocess.run(
+            ["schtasks", "/Query", "/TN", WIN_TASK_NAME, "/FO", "LIST"],
+            capture_output=True,
+            text=True,
+        )
+        if res.returncode == 0:
+            installed = True
+            running = "Running" in res.stdout or "실행 중" in res.stdout
+        return {
+            "backend": "Windows Task Scheduler",
+            "label": WIN_TASK_NAME,
+            "installed": installed,
+            "running": running,
+            "pid": None,
+            "config_path": WIN_TASK_NAME,
+            "stdout_log": str(STDOUT_LOG),
+        }
     return {
-        "backend": "Windows Task Scheduler" if os.name == "nt" else sys.platform,
+        "backend": sys.platform,
         "label": WIN_TASK_NAME,
         "installed": False,
         "running": False,
