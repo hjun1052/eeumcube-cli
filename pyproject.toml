@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eeumcube-cli"
+version = "0.1.0"
+description = "Zero-dependency CLI, OpenAI-compatible server (Chat + TTS), and MCP server for Daum/Kakao 이음큐브 (eeumcube.daum.net)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+dependencies = []
+
+[project.scripts]
+eeum = "eeumcube_cli.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["eeumcube_cli*"]
