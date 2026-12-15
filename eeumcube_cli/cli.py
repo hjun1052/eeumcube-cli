@@ -23,8 +23,17 @@ from .client import (
 )
 from .mcp_server import EeumMCPServer, install_mcp_clients, mcp_clients_status, uninstall_mcp_clients
 from .server import DEFAULT_HOST, DEFAULT_PORT, run_server
+from .service import (
+    STDERR_LOG,
+    STDOUT_LOG,
+    install_service,
+    service_status,
+    start_service,
+    stop_service,
+    uninstall_service,
+)
 
-SUBCOMMANDS = {"chat", "trend", "tts", "threads", "ls", "history", "rename", "delete", "rm", "auth", "serve", "mcp"}
+SUBCOMMANDS = {"chat", "trend", "tts", "threads", "ls", "history", "rename", "delete", "rm", "auth", "serve", "service", "mcp"}
 
 
 def _c(text: str, code: str, stream: Any = None) -> str:
@@ -405,6 +414,74 @@ def _handle_auth(client: EeumClient, rest: List[str]) -> int:
     return 0
 
 
+def _handle_service(rest: List[str]) -> int:
+    p = argparse.ArgumentParser(
+        prog="eeum service",
+        description="백그라운드 상시 실행 관리 (macOS launchd / Linux systemd --user / Windows 작업 스케줄러)",
+    )
+    sub = p.add_subparsers(dest="svc_cmd")
+    p_in = sub.add_parser("install", help="백그라운드 서비스 등록 및 즉시 시작")
+    p_in.add_argument("--host", default=DEFAULT_HOST)
+    p_in.add_argument("--port", type=int, default=DEFAULT_PORT)
+    p_in.add_argument("--api-key", default=None)
+    sub.add_parser("uninstall", help="백그라운드 서비스 중지 및 제거")
+    sub.add_parser("start", help="등록된 서비스 시작/재시작")
+    sub.add_parser("stop", help="실행 중인 서비스 중지")
+    sub.add_parser("status", help="서비스 상태 확인")
+    p_logs = sub.add_parser("logs", help="서비스 로그 보기")
+    p_logs.add_argument("-n", "--lines", type=int, default=40)
+
+    ns = p.parse_args(rest or ["status"])
+    cmd = ns.svc_cmd or "status"
+    eeum_bin = Path(__file__).resolve().parent.parent / "bin" / "eeum"
+
+    try:
+        if cmd == "install":
+            cfg = install_service(eeum_bin=eeum_bin, host=ns.host, port=ns.port, api_key=ns.api_key)
+            print(f"백그라운드 서비스를 등록하고 시작했습니다: {cfg}")
+            print(f"  - 엔드포인트: http://{ns.host}:{ns.port}/v1")
+            print("  - 로그 확인 : eeum service logs")
+            return 0
+        if cmd == "uninstall":
+            removed = uninstall_service()
+            print("백그라운드 서비스를 제거했습니다." if removed else "등록된 서비스가 없습니다.")
+            return 0
+        if cmd == "start":
+            start_service()
+            print("서비스를 시작했습니다.")
+            return 0
+        if cmd == "stop":
+            stop_service()
+            print("서비스를 중지했습니다.")
+            return 0
+        if cmd == "status":
+            st = service_status()
+            print(f"플랫폼      : {st['backend']}")
+            print(f"서비스 라벨 : {st['label']}")
+            print(f"등록 여부   : {'등록됨' if st['installed'] else '미등록'}")
+            pid_s = f" (PID {st['pid']})" if st.get("pid") else ""
+            print(f"실행 상태   : {'실행 중' + pid_s if st['running'] else '중지됨'}")
+            print(f"설정 경로   : {st['config_path']}")
+            print(f"로그 파일   : {st['stdout_log']}")
+            return 0
+        if cmd == "logs":
+            shown = False
+            for label, path in [("stdout", STDOUT_LOG), ("stderr", STDERR_LOG)]:
+                if path.exists():
+                    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+                    if lines:
+                        shown = True
+                        print(_c(f"=== {label}: {path} ===", "1;36", sys.stdout))
+                        print("\n".join(lines[-ns.lines :]))
+            if not shown:
+                print("아직 생성된 서비스 로그가 없습니다.")
+            return 0
+    except RuntimeError as exc:
+        print(f"오류: {exc}", file=sys.stderr)
+        return 1
+    return 1
+
+
 def _handle_mcp(rest: List[str]) -> int:
     if not rest:
         return EeumMCPServer().serve_stdio()
@@ -482,6 +559,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                 p.add_argument("--api-key", default=None)
                 ns = p.parse_args(rest)
                 return run_server(host=ns.host, port=ns.port, api_key=ns.api_key)
+            if sub == "service":
+                return _handle_service(rest)
             if sub == "mcp":
                 return _handle_mcp(rest)
             if sub == "chat":
