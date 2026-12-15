@@ -1,0 +1,29 @@
+# eeumcube-cli (eeum)
+
+> Unofficial, educational zero-dependency Python 3.9+ CLI, local OpenAI-compatible server (Chat + free Korean NC Varco TTS), and stdio MCP server for Daum/Kakao 이음큐브 (`eeumcube.daum.net`).
+
+- Website (Korean): https://hjun1052.github.io/eeumcube-cli/
+- Website (English): https://hjun1052.github.io/eeumcube-cli/en/
+- GitHub Repository: https://github.com/hjun1052/eeumcube-cli
+- License: MIT
+- Platforms: macOS, Linux, Windows (Python 3.9+, 0 external dependencies)
+
+## Core Capabilities
+
+1. **Terminal Search & Deep Research CLI (`eeum`)**: 4 optimization modes (`auto`, `speed`, `balanced`, `quality`), Aurora SSE streaming, interactive REPL with `/mode` picker, multi-turn `-c` threads, and file attachments (`-f`).
+2. **Free Korean NC Varco TTS (`eeum tts`)**: 5 Korean voices (`mina`, `marceline`, `leila`, `lucas`, `mathias`), automatic UTF-8 chunking, MP3 download, and `--play` playback — no login required.
+3. **Live Korean Realtime Trends (`eeum trend`)**: Instant Daum/EumCube trending keywords with `--json` output — no login required.
+4. **Local OpenAI-Compatible Server (`eeum serve` / `eeum service`)**:
+   - `POST /v1/chat/completions` (non-streaming, chunked SSE streaming, `stream_options.include_usage`, `reasoning_effort` mapping)
+   - `POST /v1/audio/speech` (OpenAI-compatible free Korean MP3 TTS with `alloy`/`nova`/`shimmer`/`echo`/`onyx` voice aliases)
+   - `GET /v1/trends`
+5. **Built-in stdio MCP Server (`eeum mcp`)**: 4 tools (`eeum_chat`, `eeum_trend`, `eeum_tts`, `eeum_list_threads`) with one-command auto-registration (`eeum mcp install`) for Claude Desktop, Cursor, Claude Code, and Antigravity.
+
+## Quick Install
+
+- macOS / Linux: `curl -fsSL https://raw.githubusercontent.com/hjun1052/eeumcube-cli/main/scripts/install.sh | bash`
+- Windows (PowerShell): `irm https://raw.githubusercontent.com/hjun1052/eeumcube-cli/main/scripts/install.ps1 | iex`
+
+## Disclaimer
+
+Unofficial personal educational project with no affiliation to Kakao, Daum, or EumCube.

@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>eeumcube-cli (이음큐브 CLI): 무료 한국어 리서치·NC 바르코 TTS·OpenAI 서버·MCP</title>
+  <meta name="description" content="외부 패키지 0개(Python 3.9+ 표준 라이브러리)로 다음/카카오 이음큐브(eeumcube.daum.net)를 터미널 CLI, 4단계 조사모드, 무료 NC 바르코 한국어 TTS, 실시간 트렌드, 로컬 OpenAI 호환 서버(/v1/audio/speech 포함), MCP 서버로 연결하는 오픈소스 도구입니다." />
+  <meta name="keywords" content="이음큐브, 이음큐브 CLI, eeumcube-cli, eeum, 다음 AI, 모두의 AI, 무료 한국어 TTS, NC 바르코 TTS, OpenAI 호환 서버, audio speech, MCP 서버, 실시간 트렌드, Python stdlib" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="theme-color" content="#FAF7F2" />
+
+  <link rel="canonical" href="https://hjun1052.github.io/eeumcube-cli/" />
+  <link rel="alternate" hreflang="ko" href="https://hjun1052.github.io/eeumcube-cli/" />
+  <link rel="alternate" hreflang="en" href="https://hjun1052.github.io/eeumcube-cli/en/" />
+  <link rel="alternate" hreflang="x-default" href="https://hjun1052.github.io/eeumcube-cli/" />
+  <link rel="icon" type="image/png" href="./assets/logo.png" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:site_name" content="eeumcube-cli" />
+  <meta property="og:title" content="eeumcube-cli: 이음큐브 CLI · 무료 한국어 TTS · OpenAI 서버 · MCP" />
+  <meta property="og:description" content="로그인·API 키·외부 의존성 없이 다음 이음큐브를 터미널 CLI, 무료 NC 바르코 한국어 TTS, 실시간 트렌드, 로컬 OpenAI 호환 서버(/v1/audio/speech), MCP 서버로 바로 연결하세요." />
+  <meta property="og:url" content="https://hjun1052.github.io/eeumcube-cli/" />
+  <meta property="og:image" content="https://hjun1052.github.io/eeumcube-cli/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="eeumcube-cli 이음큐브 CLI, 무료 한국어 TTS, 로컬 OpenAI 서버 및 MCP 브리지" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="eeumcube-cli: 이음큐브 CLI · 무료 한국어 TTS · OpenAI 서버 · MCP" />
+  <meta name="twitter:description" content="외부 패키지 0개로 이음큐브 검색·딥리서치·NC 바르코 한국어 TTS·실시간 트렌드·OpenAI 호환 서버를 바로 실행합니다." />
+  <meta name="twitter:image" content="https://hjun1052.github.io/eeumcube-cli/assets/og-image.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "eeumcube-cli",
+        "alternateName": ["이음큐브 CLI", "eeum cli"],
+        "url": "https://hjun1052.github.io/eeumcube-cli/",
+        "inLanguage": "ko-KR"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "eeumcube-cli",
+        "alternateName": ["이음큐브 CLI", "eeum"],
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "macOS, Linux, Windows",
+        "softwareVersion": "0.1.0",
+        "programmingLanguage": "Python",
+        "license": "https://opensource.org/licenses/MIT",
+        "url": "https://hjun1052.github.io/eeumcube-cli/",
+        "codeRepository": "https://github.com/hjun1052/eeumcube-cli",
+        "downloadUrl": "https://github.com/hjun1052/eeumcube-cli/releases/tag/v0.1.0",
+        "description": "외부 의존성 없이 Python 3.9+ 표준 라이브러리만으로 이음큐브(eeumcube.daum.net)를 터미널 CLI, 무료 한국어 TTS, 실시간 트렌드, 로컬 OpenAI 호환 서버, MCP 서버로 연결하는 비공식 오픈소스 도구.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "KRW"
+        }
+      },
+      {
+        "@type": "HowTo",
+        "name": "eeumcube-cli 설치 및 실행 방법",
+        "description": "macOS, Linux, Windows에서 eeumcube-cli를 설치하고 리서치, 한국어 TTS, OpenAI 호환 서버, MCP를 실행하는 방법",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "name": "원라인 스크립트로 설치",
+            "text": "macOS/Linux는 curl -fsSL https://raw.githubusercontent.com/hjun1052/eeumcube-cli/main/scripts/install.sh | bash, Windows PowerShell은 irm https://raw.githubusercontent.com/hjun1052/eeumcube-cli/main/scripts/install.ps1 | iex 명령으로 설치합니다."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "검색·TTS·트렌드 바로 실행",
+            "text": "eeum 명령으로 4단계 조사모드 검색을 하거나 eeum tts로 NC 바르코 한국어 MP3 음성을 생성하고, eeum trend로 실시간 트렌드를 조회합니다."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "OpenAI 호환 서버 및 MCP 연동",
+            "text": "eeum serve --port 8788로 로컬 OpenAI 호환 Chat 및 /v1/audio/speech TTS 서버를 실행하거나 eeum mcp install로 Claude Desktop과 Cursor에 MCP 툴 4종을 등록합니다."
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "eeumcube-cli는 로그인이나 API 키 없이 사용할 수 있나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "네. 실시간 트렌드 조회(eeum trend), NC 바르코 한국어 TTS(eeum tts 및 /v1/audio/speech), 기본 익명 채팅까지 별도 API 키나 로그인 없이 바로 실행됩니다. 익명 세션 채팅 제한(5회)을 넘기면 eeum auth import-curl --clipboard로 로그인 쿠키를 등록할 수 있습니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "OpenAI SDK의 /v1/audio/speech TTS와 호환되나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "네. eeum serve를 실행하면 http://127.0.0.1:8788/v1/audio/speech에서 NC 바르코 한국어 5개 화자(mina, marceline, leila, lucas, mathias)와 OpenAI 화자 별칭(alloy, nova, shimmer, echo, onyx)으로 MP3를 생성합니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "조사모드(추론 강도)는 어떻게 선택하나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "CLI에서는 eeum -m auto|speed|balanced|quality 옵션을, REPL에서는 /mode 명령을, OpenAI 호환 서버에서는 모델명(eeumcube-speed, eeumcube-balanced, eeumcube-quality) 또는 reasoning_effort(low, medium, high) 파라미터를 사용할 수 있습니다."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    /* Hallmark v2.0.0 | coral-paper technical editorial | zero external assets */
+    /* Critique: warm paper surface + crimson-coral signal tuned to EumCube emblem, no dark-card clutter */
+    :root {
+      --paper: #FAF7F2;
+      --surface: #FFFDF9;
+      --surface-alt: #F3EEE6;
+      --ink: #181512;
+      --ink-soft: #4F4840;
+      --ink-muted: #726A60;
+      --line: #E4DDD2;
+      --accent: #E1274B;
+      --accent-hover: #C21C3C;
+      --accent-tint: #FDECEF;
+      --term-bg: #181512;
+      --term-ink: #F5F1EA;
+      --term-muted: #A9A096;
+      --term-accent: #FF8F3F;
+      --term-ok: #5BD18B;
+      --focus-ring: #E1274B;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --max-w: 1120px;
+      --radius: 14px;
+      --radius-sm: 9px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: clip;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible, button:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header.topbar {
+      border-bottom: 1px solid var(--line);
+      background: var(--paper);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 64px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .brand img {
+      height: 26px;
+      width: auto;
+      display: block;
+    }
+    nav.nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 14px;
+      color: var(--ink-soft);
+    }
+    nav.nav a:hover { color: var(--ink); }
+    .lang-link {
+      padding: 4px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .hero {
+      padding: 48px 0 44px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 32px;
+      align-items: center;
+    }
+    .hero h1 {
+      margin: 0 0 16px;
+      font-size: clamp(32px, 4.2vw, 48px);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      overflow-wrap: break-word;
+      min-width: 0;
+      text-wrap: balance;
+    }
+    .hero p.lead {
+      margin: 0 0 24px;
+      font-size: 17px;
+      color: var(--ink-soft);
+      max-width: 52ch;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--surface);
+      font-weight: 600;
+      font-size: 15px;
+      border: 1px solid var(--accent);
+      transition: background-color 140ms ease;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:active, .btn-ghost:active, .copy-btn:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 15px;
+      border: 1px solid var(--line);
+      transition: border-color 140ms ease;
+    }
+    .btn-ghost:hover { border-color: var(--ink-muted); }
+
+    .terminal {
+      background: var(--term-bg);
+      color: var(--term-ink);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.7;
+      overflow-x: auto;
+      border: 1px solid var(--ink);
+    }
+    .terminal pre { margin: 0; font-family: inherit; white-space: pre; }
+    .t-prompt { color: var(--term-accent); }
+    .t-ok { color: var(--term-ok); }
+    .t-dim { color: var(--term-muted); }
+
+    section.band {
+      padding: 48px 0;
+      border-top: 1px solid var(--line);
+    }
+    section.band h2 {
+      margin: 0 0 12px;
+      font-size: clamp(24px, 2.8vw, 32px);
+      letter-spacing: -0.02em;
+      overflow-wrap: break-word;
+      min-width: 0;
+      text-wrap: balance;
+    }
+    section.band p.sub {
+      margin: 0 0 28px;
+      color: var(--ink-soft);
+      font-size: 15px;
+      max-width: 62ch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .panel h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+    }
+    .panel p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-soft);
+    }
+
+    .install-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .code-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .copy-btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 4px 12px;
+      font-size: 12px;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--ink-muted); }
+    .code-box pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      overflow-x: auto;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--term-bg);
+      color: var(--term-ink);
+    }
+
+    table.spec {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      font-size: 14px;
+    }
+    table.spec th, table.spec td {
+      text-align: left;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    table.spec th {
+      background: var(--surface-alt);
+      font-weight: 600;
+      color: var(--ink);
+    }
+    table.spec tr:last-child td { border-bottom: 0; }
+    code.mono {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      background: var(--surface-alt);
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+
+    .faq-list {
+      display: grid;
+      gap: 12px;
+    }
+    details.faq {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+    }
+    details.faq summary {
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    details.faq p {
+      margin: 12px 0 0;
+      font-size: 14px;
+      color: var(--ink-soft);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 36px 0 48px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-links a:hover { color: var(--ink); }
+
+    @media (max-width: 860px) {
+      .hero, .grid-3, .install-grid { grid-template-columns: 1fr; }
+      nav.nav a.hide-sm { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="./">
+        <img src="./assets/logo.png" alt="이음큐브 로고" width="108" height="33" />
+        <span>eeumcube-cli</span>
+      </a>
+      <nav class="nav" aria-label="주요 메뉴">
+        <a class="hide-sm" href="#install">설치</a>
+        <a class="hide-sm" href="#features">기능</a>
+        <a class="hide-sm" href="#openai">OpenAI 서버</a>
+        <a class="hide-sm" href="#faq">FAQ</a>
+        <a href="https://github.com/hjun1052/eeumcube-cli" rel="noopener noreferrer">GitHub</a>
+        <a class="lang-link" href="./en/" hreflang="en">English</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <h1>이음큐브를 터미널과 무료 한국어 TTS 서버로</h1>
+        <p class="lead">외부 패키지 없이 Python 3.9+ 표준 라이브러리만으로 이음큐브 4단계 조사모드, NC 바르코 한국어 MP3 음성 합성, 실시간 트렌드, 로컬 OpenAI 호환 서버, MCP 서버를 바로 실행합니다.</p>
+        <div class="actions">
+          <a class="btn-primary" href="#install">원라인 설치하기</a>
+          <a class="btn-ghost" href="https://github.com/hjun1052/eeumcube-cli" rel="noopener noreferrer">GitHub 저장소</a>
+        </div>
+      </div>
+      <div class="terminal" aria-label="실행 예시">
+<pre><span class="t-prompt">$</span> eeum trend
+<span class="t-ok">1. 모두의 AI 전 국민 무료 출시</span>
+<span class="t-dim">2. 천명훈 과소비 고백 빚 청산 [new]</span>
+
+<span class="t-prompt">$</span> eeum tts "안녕하세요, 이음큐브입니다." -o hi.mp3 --play
+<span class="t-ok">TTS 저장 완료: hi.mp3 (21,751 bytes, voice=mina)</span>
+
+<span class="t-prompt">$</span> eeum -m quality "2026년 한국 AI 반도체 시장 정리해줘"
+<span class="t-dim">⋯ 웹에서 자료를 찾고 있어요</span>
+
+<span class="t-prompt">$</span> eeum serve --port 8788
+<span class="t-ok">http://127.0.0.1:8788/v1 (/chat/completions + /audio/speech)</span></pre>
+      </div>
+    </section>
+
+    <section class="band" id="features">
+      <h2>핵심 기능</h2>
+      <p class="sub">검색과 자료 조사, 무료 한국어 음성 합성, 실시간 트렌드를 터미널과 표준 OpenAI 및 MCP 인터페이스로 그대로 연결합니다.</p>
+      <div class="grid-3">
+        <div class="panel">
+          <h3>4단계 조사모드 리서치</h3>
+          <p><code class="mono">auto</code>, <code class="mono">speed</code>, <code class="mono">balanced</code>, <code class="mono">quality</code> 모드로 빠른 요약부터 깊은 자료 조사까지 Aurora SSE 스트리밍으로 받습니다.</p>
+        </div>
+        <div class="panel">
+          <h3>무료 NC 바르코 한국어 TTS</h3>
+          <p>로그인 없이 한국어 5개 화자(<code class="mono">mina</code>, <code class="mono">marceline</code>, <code class="mono">leila</code>, <code class="mono">lucas</code>, <code class="mono">mathias</code>)로 MP3 음성을 생성하고 즉시 재생합니다.</p>
+        </div>
+        <div class="panel">
+          <h3>실시간 트렌드 및 MCP 브리지</h3>
+          <p>다음 실시간 트렌드 키워드를 JSON으로 조회하고, <code class="mono">eeum mcp install</code> 한 줄로 Claude Desktop과 Cursor에 4개 툴을 자동 등록합니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="install">
+      <h2>10초 설치</h2>
+      <p class="sub">macOS, Linux, Windows 전체 환경에서 외부 패키지 설치 없이 Python 3.9 이상만 있으면 바로 동작합니다.</p>
+      <div class="install-grid">
+        <div class="code-box">
+          <div class="code-head">
+            <span>macOS / Linux</span>
+            <button class="copy-btn" type="button" data-copy="curl -fsSL https://raw.githubusercontent.com/hjun1052/eeumcube-cli/main/scripts/install.sh | bash">복사</button>
+          </div>
+<pre>curl -fsSL https://raw.githubusercontent.com/hjun1052/eeumcube-cli/main/scripts/install.sh | bash</pre>
+        </div>
+        <div class="code-box">
+          <div class="code-head">
+            <span>Windows PowerShell</span>
+            <button class="copy-btn" type="button" data-copy="irm https://raw.githubusercontent.com/hjun1052/eeumcube-cli/main/scripts/install.ps1 | iex">복사</button>
+          </div>
+<pre>irm https://raw.githubusercontent.com/hjun1052/eeumcube-cli/main/scripts/install.ps1 | iex</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="openai">
+      <h2>로컬 OpenAI 호환 서버 및 백그라운드 데몬</h2>
+      <p class="sub"><code class="mono">eeum serve</code> 또는 <code class="mono">eeum service install</code>로 상시 로컬 서버를 띄우면 기존 OpenAI SDK 코드가 그대로 동작합니다.</p>
+      <table class="spec">
+        <thead>
+          <tr>
+            <th>엔드포인트</th>
+            <th>지원 기능</th>
+            <th>비고</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="mono">POST /v1/chat/completions</code></td>
+            <td>일반 응답, 청크 SSE 스트리밍, <code class="mono">stream_options.include_usage</code></td>
+            <td><code class="mono">reasoning_effort</code>(low, medium, high) 자동 매핑</td>
+          </tr>
+          <tr>
+            <td><code class="mono">POST /v1/audio/speech</code></td>
+            <td>NC 바르코 무료 한국어 MP3 음성 합성</td>
+            <td><code class="mono">alloy</code>, <code class="mono">nova</code>, <code class="mono">shimmer</code>, <code class="mono">echo</code>, <code class="mono">onyx</code> 별칭 지원</td>
+          </tr>
+          <tr>
+            <td><code class="mono">GET /v1/trends</code></td>
+            <td>다음 실시간 트렌드 키워드 JSON 반환</td>
+            <td>무로그인 즉시 응답</td>
+          </tr>
+          <tr>
+            <td><code class="mono">eeum mcp install</code></td>
+            <td><code class="mono">eeum_chat</code>, <code class="mono">eeum_trend</code>, <code class="mono">eeum_tts</code>, <code class="mono">eeum_list_threads</code></td>
+            <td>Claude Desktop, Cursor, Claude Code, Antigravity 자동 등록</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="band" id="faq">
+      <h2>자주 묻는 질문</h2>
+      <div class="faq-list">
+        <details class="faq" open>
+          <summary>로그인이나 API 키 없이 무료로 쓸 수 있나요?</summary>
+          <p>네. 실시간 트렌드 조회(<code class="mono">eeum trend</code>), NC 바르코 한국어 TTS(<code class="mono">eeum tts</code> 및 <code class="mono">/v1/audio/speech</code>), 익명 채팅까지 API 키 없이 바로 실행됩니다. 익명 세션 채팅 제한(5회)을 넘기면 <code class="mono">eeum auth import-curl --clipboard</code>로 개인 계정 쿠키를 연동할 수 있습니다.</p>
+        </details>
+        <details class="faq">
+          <summary>백그라운드 상시 실행도 지원하나요?</summary>
+          <p><code class="mono">eeum service install</code> 명령으로 macOS launchd, Linux systemd user, Windows 작업 스케줄러에 자동 등록해 로컬 OpenAI 및 TTS 서버를 상시 유지할 수 있습니다.</p>
+        </details>
+        <details class="faq">
+          <summary>공식 프로젝트인가요?</summary>
+          <p>아니요. 카카오, 다음 및 이음큐브와 무관한 개인 학습 및 연구 목적의 비공식 MIT 오픈소스 프로젝트입니다.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <div>eeumcube-cli v0.1.0 (MIT License, 비공식 개인 학습 프로젝트)</div>
+      <div class="footer-links">
+        <a href="https://github.com/hjun1052/eeumcube-cli" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/hjun1052/eeumcube-cli/releases/tag/v0.1.0" rel="noopener noreferrer">v0.1.0 릴리스 노트</a>
+        <a href="./llms.txt">llms.txt</a>
+        <a href="./sitemap.xml">sitemap.xml</a>
+        <a href="./en/" hreflang="en">English</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll(".copy-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var text = btn.getAttribute("data-copy") || "";
+        if (navigator.clipboard && text) {
+          navigator.clipboard.writeText(text).then(function () {
+            var prev = btn.textContent;
+            btn.textContent = "복사됨";
+            setTimeout(function () { btn.textContent = prev; }, 1400);
+          });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
