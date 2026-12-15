@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import webbrowser
 from pathlib import Path
 from typing import List, Optional
 
@@ -20,6 +21,7 @@ from .client import (
     EeumAPIError,
     EeumClient,
     extract_cookie_from_curl,
+    read_firefox_cookies,
 )
 from .mcp_server import EeumMCPServer, install_mcp_clients, mcp_clients_status, uninstall_mcp_clients
 from .server import DEFAULT_HOST, DEFAULT_PORT, run_server
@@ -385,9 +387,14 @@ def _read_clipboard() -> str:
 
 
 def _handle_auth(client: EeumClient, rest: List[str]) -> int:
-    p = argparse.ArgumentParser(prog="eeum auth", description="세션/쿠키 관리")
-    p.add_argument("action", nargs="?", default="status", choices=["status", "set-cookie", "import-curl", "logout"])
-    p.add_argument("value", nargs="?", help="쿠키 또는 cURL 문자열")
+    p = argparse.ArgumentParser(prog="eeum auth", description="세션/로그인 쿠키 관리")
+    p.add_argument(
+        "action",
+        nargs="?",
+        default="status",
+        choices=["status", "login", "set-cookie", "import-curl", "import-browser", "logout"],
+    )
+    p.add_argument("value", nargs="?", help="쿠키, cURL 문자열, 또는 브라우저 이름 (firefox)")
     p.add_argument("--clipboard", action="store_true", help="클립보드에서 자동 읽기")
     ns = p.parse_args(rest)
 
@@ -396,6 +403,33 @@ def _handle_auth(client: EeumClient, rest: List[str]) -> int:
         names = sorted({c.name for c in client.cookie_jar})
         print(f"세션 쿠키 파일 : {client.cookie_path}")
         print(f"보유 쿠키      : {', '.join(names) if names else '(없음)'}")
+        return 0
+    if ns.action == "login":
+        login_url = "https://logins.daum.net/accounts/loginform.do?url=https%3A%2F%2Feeumcube.daum.net%2Fmoai%3Fw%3Dai"
+        print(f"브라우저에서 이음큐브 로그인 페이지를 엽니다: {login_url}")
+        print("로그인 후 개발자 도구(Network 탭 -> eeumcube.daum.net 요청 우클릭 -> Copy as cURL) 복사 뒤:")
+        print("  eeum auth import-curl --clipboard")
+        print("(Firefox/Zen 사용 시 바로 가져오기: eeum auth import-browser firefox)")
+        try:
+            webbrowser.open(login_url)
+        except Exception:
+            pass
+        return 0
+    if ns.action == "import-browser":
+        browser = (ns.value or "firefox").strip().lower()
+        if browser not in ("firefox", "zen"):
+            print(
+                f"'{browser}' 브라우저는 OS 키체인/App-Bound 암호화 때문에 외부 직접 읽기가 제한됩니다.\n"
+                "브라우저에서 Copy as cURL 후 `eeum auth import-curl --clipboard`를 사용해 주세요.",
+                file=sys.stderr,
+            )
+            return 1
+        cookie_val = read_firefox_cookies(("eeumcube.daum.net", "daum.net"))
+        if not cookie_val:
+            print("Firefox/Zen 프로필에서 이음큐브(daum.net) 쿠키를 찾지 못했습니다.", file=sys.stderr)
+            return 1
+        client.set_raw_cookie_header(cookie_val)
+        print("Firefox/Zen에서 이음큐브 쿠키를 가져와 저장했습니다.")
         return 0
     if ns.action == "logout":
         client.clear_session()

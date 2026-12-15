@@ -8,6 +8,8 @@ import json
 import mimetypes
 import os
 import re
+import shutil
+import sqlite3
 import tempfile
 import threading
 import time
@@ -217,6 +219,53 @@ def extract_cookie_from_curl(raw: str) -> str:
     if "=" in raw and "\n" not in raw.strip():
         return raw.strip()
     return ""
+
+
+def read_firefox_cookies(domains: Tuple[str, ...]) -> str:
+    """Read unencrypted cookies for matching domains from local Firefox/Zen profiles (stdlib sqlite3 only)."""
+    home = Path.home()
+    roots = [
+        home / "Library" / "Application Support" / "Firefox" / "Profiles",
+        home / "Library" / "Application Support" / "zen" / "Profiles",
+        home / ".mozilla" / "firefox",
+        Path(os.environ.get("APPDATA") or (home / "AppData" / "Roaming")) / "Mozilla" / "Firefox" / "Profiles",
+    ]
+    db_files: List[Path] = []
+    for root in roots:
+        if root.is_dir():
+            db_files.extend(sorted(root.glob("*/cookies.sqlite"), key=lambda p: p.stat().st_mtime, reverse=True))
+    if not db_files:
+        return ""
+    pairs: Dict[str, str] = {}
+    for db in db_files:
+        tmp_dir = tempfile.mkdtemp(prefix="eeum_ff_")
+        try:
+            tmp_db = Path(tmp_dir) / "cookies.sqlite"
+            shutil.copy2(db, tmp_db)
+            for ext in ("-wal", "-shm"):
+                side = Path(str(db) + ext)
+                if side.is_file():
+                    shutil.copy2(side, Path(str(tmp_db) + ext))
+            conn = sqlite3.connect(str(tmp_db))
+            try:
+                cur = conn.cursor()
+                for dom in domains:
+                    cur.execute(
+                        "SELECT name, value FROM moz_cookies WHERE host = ? OR host LIKE ?",
+                        (dom, f"%.{dom.lstrip('.')}"),
+                    )
+                    for name, val in cur.fetchall():
+                        if name and val and name not in pairs:
+                            pairs[str(name)] = str(val)
+            finally:
+                conn.close()
+        except Exception:
+            continue
+        finally:
+            shutil.rmtree(tmp_dir, ignore_errors=True)
+        if pairs:
+            break
+    return "; ".join(f"{k}={v}" for k, v in pairs.items())
 
 
 def _extract_text_from_aurora_patches(patches: Any) -> Tuple[str, List[Dict[str, str]]]:
@@ -593,6 +642,14 @@ class EeumClient:
                             on_status(f"서버 혼잡(HTTP {exc.code})으로 {delay:.0f}초 후 재시도 중...")
                         time.sleep(delay)
                         continue
+                    if exc.code == 403 and "anon_quota_exceeded" in err_txt:
+                        raise EeumAPIError(
+                            "이음큐브 익명 무료 채팅 한도(5회)에 도달했습니다. "
+                            "`eeum auth login`으로 로그인 후 `eeum auth import-curl --clipboard`로 쿠키를 등록해 주세요. "
+                            "(참고: `eeum trend`, `eeum tts`는 무로그인으로 계속 사용 가능합니다.)",
+                            status=403,
+                            payload=err_txt,
+                        ) from exc
                     raise EeumAPIError(f"스트림 오류 (HTTP {exc.code}): {err_txt[:240]}", status=exc.code, payload=err_txt) from exc
                 finally:
                     try:
