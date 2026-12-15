@@ -115,8 +115,66 @@ def _run_turn(
     return 0
 
 
+_JELLY_RGB = (
+    ("", "", "", "", "", "", "", "fc2d47", "fd1d3a", "fd1c39", "fc1d3a", "fc2541", "", "", "", "", "", ""),
+    ("", "", "", "", "", "fb5a6a", "fb465a", "fc324a", "fd203d", "fd1d3b", "fc1f3c", "fc2a45", "fc384d", "", "", "", "", ""),
+    ("", "", "", "", "fa5665", "f94e5e", "f93d50", "f92a41", "fb1c38", "fc1d3b", "fc203b", "fb313c", "fc433f", "fc4d3f", "", "", "", ""),
+    ("", "", "", "f73749", "f93a48", "fa3543", "f82a3b", "f71c31", "f81831", "fb1c38", "fb2a33", "fb3d2a", "fb4e26", "fc5923", "fb601e", "", "", ""),
+    ("", "", "f21d38", "f61d31", "fa1c29", "fc1723", "f91323", "f71327", "f6162d", "f92433", "fb362b", "fb4a1e", "fc5b13", "fc6710", "fc700e", "fc740e", "", ""),
+    ("", "e62953", "ee1d3b", "f4152b", "f90f1e", "fb0c1a", "f81021", "f61327", "", "", "fa4027", "fb5319", "fb6411", "fa750e", "f5860f", "f18c11", "ed8717", ""),
+    ("", "df356d", "e9254e", "ef1b38", "f3162f", "f51429", "", "", "", "", "", "", "f56d17", "e08924", "d29c2c", "caa331", "ca9c35", ""),
+    ("d04b9c", "d64591", "df3878", "e62b5c", "ea234a", "e92247", "e32a53", "", "", "", "", "df6843", "d58236", "c19a3f", "b5a947", "b4af47", "b4ac48", "b3a74b"),
+    ("be59bb", "c159c0", "c656bb", "cc4da8", "d1448f", "cd4181", "be4b8d", "aa5ca6", "", "", "b46994", "c47467", "b89056", "a2a95d", "a0b55f", "a3bb5c", "a6b95a", "a5b25c"),
+    ("ac68da", "ac69de", "ae68de", "b066d8", "a568d0", "946dcb", "8474cd", "767cd5", "6c82dd", "6c83df", "7980d2", "8b8fa1", "86a68a", "7bb689", "7abd88", "7dc285", "80c182", "81bb83"),
+    ("a470ea", "a571ec", "a571ec", "9774eb", "827ae8", "6f80e5", "5e88e8", "538dec", "4e8ff0", "4f90f0", "5495e6", "5da5c8", "62b4ae", "5cbea9", "57c1ab", "56c2ab", "59c1a8", "5fbfa5"),
+    ("a375f2", "a576f5", "9e78f5", "867df1", "6d84f0", "578cf1", "4b90f3", "4392f5", "3f93f7", "4195f4", "48a0e2", "4eaecc", "51bbb9", "4ac0b9", "43c1bc", "41c2bd", "45c2bb", "4cc0b6"),
+    ("a278f8", "a57afb", "977dfa", "7a83f5", "5f8af4", "4c90f5", "4093f7", "3695fa", "3196fb", "3799f4", "42a6de", "4ab3c9", "49bdbe", "3fc0c2", "34c2c8", "2ec3cc", "36c2c7", "40c0c0"),
+    ("", "9f7afa", "8e7ef8", "7285f6", "5a8cf5", "", "", "3096fb", "2a97fd", "329af6", "3fa6e0", "", "", "3cbfc6", "32c2cb", "2cc3ce", "32c2cb", ""),
+)
+
+
+def _hex_rgb(h: str) -> tuple:
+    return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+
+
+def render_jelly_logo(use_color: bool = True) -> List[str]:
+    """Render the EumCube rainbow jellyfish emblem as 7 rows of TrueColor Unicode half-blocks."""
+    lines: List[str] = []
+    for y in range(0, len(_JELLY_RGB), 2):
+        top_row = _JELLY_RGB[y]
+        bot_row = _JELLY_RGB[y + 1]
+        parts: List[str] = []
+        for t, b in zip(top_row, bot_row):
+            if not t and not b:
+                parts.append(" ")
+            elif not use_color:
+                parts.append("█" if (t and b) else ("▀" if t else "▄"))
+            elif t and b:
+                tr, tg, tb = _hex_rgb(t)
+                br, bg, bb = _hex_rgb(b)
+                parts.append(f"\033[38;2;{tr};{tg};{tb};48;2;{br};{bg};{bb}m▀\033[0m")
+            elif t:
+                tr, tg, tb = _hex_rgb(t)
+                parts.append(f"\033[38;2;{tr};{tg};{tb}m▀\033[0m")
+            else:
+                br, bg, bb = _hex_rgb(b)
+                parts.append(f"\033[38;2;{br};{bg};{bb}m▄\033[0m")
+        lines.append("".join(parts))
+    return lines
+
+
 def _run_repl(client: EeumClient, thread_id: Optional[str] = None, mode: str = "auto") -> int:
-    print(_c(f"이음큐브 CLI v{__version__}", "1;36", sys.stdout) + _c(f"  (모드: {mode} · /help 로 명령어 확인)", "2", sys.stdout))
+    use_color = not os.environ.get("NO_COLOR") and hasattr(sys.stdout, "isatty") and sys.stdout.isatty()
+    logo_lines = render_jelly_logo(use_color=use_color)
+    info = {
+        2: f"  {_c('이음큐브 CLI', '1;36', sys.stdout)} {_c(f'v{__version__}', '2', sys.stdout)}",
+        3: f"  {_c(f'모드: {mode} ({OPTIMIZATION_MODES.get(mode, mode)})', '2', sys.stdout)}",
+        4: f"  {_c('/help 명령어 · /trend 트렌드 · /tts 음성 · /exit 종료', '2', sys.stdout)}",
+    }
+    print()
+    for idx, ln in enumerate(logo_lines):
+        print(f"  {ln}{info.get(idx, '')}")
+    print()
     cur_tid = thread_id
     cur_mode = mode
     while True:

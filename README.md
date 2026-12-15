@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./assets/logo.png" alt="이음큐브" width="380" />
+</p>
+
 # eeumcube-cli (`eeum`)
 
 [![CI](https://github.com/hjun1052/eeumcube-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/hjun1052/eeumcube-cli/actions/workflows/ci.yml)
