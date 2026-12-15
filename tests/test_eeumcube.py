@@ -107,7 +107,9 @@ class TestOpenAIServerAndMCP(unittest.TestCase):
     def test_chat_completions_non_streaming_and_streaming(self) -> None:
         req = urllib.request.Request(
             self._url("/v1/chat/completions"),
-            data=json.dumps({"model": "eeumcube-speed", "messages": [{"role": "user", "content": "서울 날씨"}]}).encode("utf-8"),
+            data=json.dumps(
+                {"model": "eeumcube", "reasoning_effort": "high", "messages": [{"role": "user", "content": "서울 날씨"}]}
+            ).encode("utf-8"),
             headers={"Authorization": "Bearer secret", "Content-Type": "application/json"},
             method="POST",
         )
@@ -115,6 +117,7 @@ class TestOpenAIServerAndMCP(unittest.TestCase):
             data = json.loads(r.read())
             self.assertIn("서울은 맑습니다.", data["choices"][0]["message"]["content"])
             self.assertEqual(r.headers.get("X-Eeum-Thread-Id"), "th-1")
+            self.assertEqual(self.fake.chat.call_args.kwargs.get("optimization_mode"), "quality")
 
         # Streaming
         def fake_stream(text, on_delta=None, **kwargs):

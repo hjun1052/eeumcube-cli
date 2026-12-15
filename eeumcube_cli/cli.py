@@ -171,13 +171,58 @@ def render_jelly_logo(use_color: bool = True) -> List[str]:
     return out
 
 
+_MODE_ALIASES = {
+    "1": "auto",
+    "자동": "auto",
+    "2": "speed",
+    "빠르게": "speed",
+    "low": "speed",
+    "minimal": "speed",
+    "3": "balanced",
+    "균형": "balanced",
+    "medium": "balanced",
+    "4": "quality",
+    "깊게": "quality",
+    "high": "quality",
+    "xhigh": "quality",
+}
+
+
+def _resolve_mode_choice(raw: str) -> Optional[str]:
+    key = raw.strip().lower()
+    if key in OPTIMIZATION_MODES:
+        return key
+    return _MODE_ALIASES.get(key)
+
+
+def _prompt_mode_picker(current: str) -> str:
+    keys = list(OPTIMIZATION_MODES.keys())
+    print(_c(f"조사 모드 선택 (현재: {current})", "1;36", sys.stdout))
+    for idx, k in enumerate(keys, 1):
+        mark = _c(" ◀ 현재", "32", sys.stdout) if k == current else ""
+        print(f"  {idx}. {k:9s} {OPTIMIZATION_MODES[k]}{mark}")
+    try:
+        choice = input(_c("번호/모드 입력 (Enter 취소): ", "2", sys.stdout)).strip()
+    except (EOFError, KeyboardInterrupt):
+        print()
+        return current
+    if not choice:
+        return current
+    resolved = _resolve_mode_choice(choice)
+    if resolved:
+        print(_c(f"✓ 조사 모드 변경: {resolved} — {OPTIMIZATION_MODES[resolved]}", "32", sys.stdout))
+        return resolved
+    print(_c(f"알 수 없는 모드: {choice}", "33", sys.stdout))
+    return current
+
+
 def _run_repl(client: EeumClient, thread_id: Optional[str] = None, mode: str = "auto") -> int:
     use_color = not os.environ.get("NO_COLOR") and hasattr(sys.stdout, "isatty") and sys.stdout.isatty()
     logo_lines = render_jelly_logo(use_color=use_color)
     info = {
         2: f"  {_c('이음큐브 CLI', '1;36', sys.stdout)} {_c(f'v{__version__}', '2', sys.stdout)}",
         3: f"  {_c(f'모드: {mode} ({OPTIMIZATION_MODES.get(mode, mode)})', '2', sys.stdout)}",
-        4: f"  {_c('/help 명령어 · /trend 트렌드 · /tts 음성 · /exit 종료', '2', sys.stdout)}",
+        4: f"  {_c('/help 명령어 · /mode 조사모드 · /trend 트렌드 · /tts 음성', '2', sys.stdout)}",
     }
     print()
     for idx, ln in enumerate(logo_lines):
@@ -186,8 +231,9 @@ def _run_repl(client: EeumClient, thread_id: Optional[str] = None, mode: str = "
     cur_tid = thread_id
     cur_mode = mode
     while True:
+        mode_tag = _c(f"[{cur_mode}]", "35", sys.stdout) if cur_mode != "auto" else _c("[auto]", "2", sys.stdout)
         try:
-            line = input(_c("eeum> ", "1;34", sys.stdout)).strip()
+            line = input(f"{_c('eeum', '1;34', sys.stdout)}{mode_tag}{_c('> ', '1;34', sys.stdout)}").strip()
         except (EOFError, KeyboardInterrupt):
             print()
             return 0
@@ -196,24 +242,28 @@ def _run_repl(client: EeumClient, thread_id: Optional[str] = None, mode: str = "
         if line in ("/exit", "/quit", "/q"):
             return 0
         if line == "/help":
-            print("  /new                  새 대화 시작")
-            print("  /mode <auto|speed|balanced|quality>  조사 모드 변경")
-            print("  /trend                실시간 트렌드 키워드 보기")
-            print("  /tts <문장>           NC 바르코 TTS로 바로 읽어주기")
-            print("  /threads              최근 대화 목록")
-            print("  /exit                 종료")
+            print("  /new                        새 대화 시작")
+            print("  /mode [번호|모드|한글]       조사 모드 선택 (인자 없이 입력 시 메뉴 표시)")
+            print("  /trend                      실시간 트렌드 키워드 보기")
+            print("  /tts <문장>                 NC 바르코 TTS로 바로 읽어주기")
+            print("  /threads                    최근 대화 목록")
+            print("  /exit                       종료")
             continue
         if line == "/new":
             cur_tid = None
             print("새 대화를 시작합니다.")
             continue
-        if line.startswith("/mode"):
-            parts = line.split()
-            if len(parts) >= 2 and parts[1] in OPTIMIZATION_MODES:
-                cur_mode = parts[1]
-                print(f"조사 모드 변경: {cur_mode} ({OPTIMIZATION_MODES[cur_mode]})")
+        if line == "/mode" or line.startswith("/mode "):
+            arg = line[5:].strip()
+            if not arg:
+                cur_mode = _prompt_mode_picker(cur_mode)
             else:
-                print(f"현재 모드: {cur_mode} (가능: {', '.join(OPTIMIZATION_MODES)})")
+                resolved = _resolve_mode_choice(arg)
+                if resolved:
+                    cur_mode = resolved
+                    print(_c(f"✓ 조사 모드 변경: {cur_mode} — {OPTIMIZATION_MODES[cur_mode]}", "32", sys.stdout))
+                else:
+                    cur_mode = _prompt_mode_picker(cur_mode)
             continue
         if line == "/trend":
             _handle_trend(client, [])

@@ -35,6 +35,14 @@ MODEL_TO_MODE: Dict[str, str] = {
     "eeumcube-quality": "quality",
 }
 
+REASONING_EFFORT_TO_MODE: Dict[str, str] = {
+    "minimal": "speed",
+    "low": "speed",
+    "medium": "balanced",
+    "high": "quality",
+    "xhigh": "quality",
+}
+
 
 def _extract_message_text(content: Any) -> str:
     if isinstance(content, str):
@@ -243,6 +251,9 @@ class EeumOpenAIHandler(BaseHTTPRequestHandler):
 
         req_model = str(body.get("model") or "eeumcube")
         mode = MODEL_TO_MODE.get(req_model.strip().lower(), "auto")
+        effort = str(body.get("reasoning_effort") or "").strip().lower()
+        if mode == "auto" and effort in REASONING_EFFORT_TO_MODE:
+            mode = REASONING_EFFORT_TO_MODE[effort]
         stream = bool(body.get("stream", False))
         stream_opts = body.get("stream_options") if isinstance(body.get("stream_options"), dict) else {}
         include_usage = bool(stream_opts.get("include_usage", False))
